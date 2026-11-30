@@ -53,3 +53,17 @@ test('edits an existing task without creating a duplicate record',()=>{
   assert.equal(state.tasks[0].title,'Updated title');
   assert.equal(state.tasks[0].priority,'Low');
 });
+
+test('saves a manual custom activity without linking it to an exam or syllabus subject',()=>{
+  const {state,$,controller}=setup();
+  controller.modal('study');
+  $('#fSubject').value='Polity';
+  $('#fTopic').value='Parliament';
+  $('#fCustomTopic').value='Reading Atomic Habits';
+  $('#fMinutes').value='60';
+  $('#fSessionType').value='Reading';
+  $('#examSelect').value='UPSC';
+  $('#modalSave').onclick();
+  assert.equal(state.sessions.length,1);
+  assert.deepEqual(state.sessions[0],{id:100,subject:'',topic:'Reading Atomic Habits',minutes:60,date:'2026-11-20',type:'Reading',exam:''});
+});

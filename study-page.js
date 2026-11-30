@@ -35,7 +35,7 @@
         if(selectedTopic&&topics.some(item=>item.topic===selectedTopic))timerTopic.value=selectedTopic;
       }
     }
-    function sessionRow(session){return '<div class="row"><div class="rowmain"><div class="rowtitle">'+safe(session.subject||'No subject')+(session.topic?' · '+safe(session.topic):'')+'</div><div class="rowsub">'+safe(sessionDateLabel(session.date))+' · '+safe(session.type||'Study')+'</div></div><span class="status active">'+formatMinutes(session.minutes)+'</span><button class="textbtn" data-del-session="'+session.id+'" aria-label="Delete session">×</button></div>'}
+    function sessionRow(session){const title=session.subject?session.subject+(session.topic?' · '+session.topic:''):(session.topic||'No subject');return '<div class="row"><div class="rowmain"><div class="rowtitle">'+safe(title)+'</div><div class="rowsub">'+safe(sessionDateLabel(session.date))+' · '+safe(session.type||'Study')+(session.topic&&!session.subject?' · Custom activity':'')+'</div></div><span class="status active">'+formatMinutes(session.minutes)+'</span><button class="textbtn" data-del-session="'+session.id+'" aria-label="Delete session">×</button></div>'}
     function wireSessions(){queryAll('[data-del-session]').forEach(button=>button.onclick=()=>{const state=getState(),index=state.sessions.findIndex(item=>item.id===Number(button.dataset.delSession));if(index<0)return;const old=state.sessions.splice(index,1)[0];save();render();toast('Session deleted.',()=>{getState().sessions.splice(Math.min(index,getState().sessions.length),0,old)})})}
     function studyPage(){
       const state=getState(),examName=$('#examSelect').value,exam=examName?state.exams.find(item=>item.name===examName):null;
