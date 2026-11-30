@@ -7,13 +7,6 @@
   function create(deps){
     const {$,getState,formatClock,save,newRecordId,dayKey,render,toast,formatMinutes,notifyStart=()=>{},notifyStop=()=>{}}=deps;
     let interval=null;
-    const timerTopicField=$('#timerTopic')?.parentElement;
-    if(typeof document!=='undefined'&&timerTopicField&&!$('#timerCustomTopic')){
-      const field=document.createElement('div');field.className='field';
-      field.innerHTML='<label for="timerCustomTopic">Custom activity (optional)</label><input id="timerCustomTopic" type="text" maxlength="140" placeholder="e.g. Reading a personal development book">';
-      timerTopicField.insertAdjacentElement('afterend',field);
-      field.querySelector('#timerCustomTopic').addEventListener('input',()=>{if($('#timerTopicLabel'))timerRender()});
-    }
     function timerSeconds(){const timer=getState().timer;if(timer.running&&timer.startedAt){const elapsed=Math.floor((Date.now()-timer.startedAt)/1000);return timer.mode==='countdown'?Math.max(0,timer.remaining-elapsed):timer.remaining+elapsed}return timer.remaining}
     function ensureTick(){if(interval||!getState().timer.running)return;interval=setInterval(timerTick,500)}
     function timerRender(){
