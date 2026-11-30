@@ -22,7 +22,7 @@ test('selected exam shows its subjects first and opens only that subject topics'
   };
   const state={
     exams:[{name:'CSE',date:''}],
-    subjects:['Polity','History'],
+    subjects:['Polity','History','Ethics'],
     syllabus:[
       {id:1,exam:'CSE',subject:'Polity',topic:'Constitution',status:'Not started',revisions:0},
       {id:2,exam:'CSE',subject:'History',topic:'Ancient India',status:'Completed',revisions:1},
@@ -46,6 +46,7 @@ test('selected exam shows its subjects first and opens only that subject topics'
     assert.match(elements['#syllabus'].innerHTML,/Polity/);
     assert.match(elements['#syllabus'].innerHTML,/History/);
     assert.match(elements['#syllabus'].innerHTML,/Geography/);
+    assert.match(elements['#syllabus'].innerHTML,/Ethics/);
     assert.doesNotMatch(elements['#syllabus'].innerHTML,/Constitution|Ancient India|GDP/);
     openSubjectButton.onclick();
     assert.match(elements['#syllabus'].innerHTML,/Constitution/);
