@@ -46,8 +46,8 @@ test('selected exam shows its subjects first and opens only that subject topics'
     assert.match(elements['#syllabus'].innerHTML,/Polity/);
     assert.match(elements['#syllabus'].innerHTML,/History/);
     assert.match(elements['#syllabus'].innerHTML,/Geography/);
-    assert.match(elements['#syllabus'].innerHTML,/Ethics/);
-    assert.doesNotMatch(elements['#syllabus'].innerHTML,/Constitution|Ancient India|GDP/);
+    
+    assert.doesNotMatch(elements['#syllabus'].innerHTML,/Constitution|Ancient India|GDP|Ethics/);
     openSubjectButton.onclick();
     assert.match(elements['#syllabus'].innerHTML,/Constitution/);
     assert.doesNotMatch(elements['#syllabus'].innerHTML,/Ancient India|GDP/);
