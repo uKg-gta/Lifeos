@@ -56,3 +56,36 @@ test('selected exam shows its subjects first and opens only that subject topics'
     if(oldDocument===undefined)delete global.document;else global.document=oldDocument;
   }
 });
+
+test('restores unassigned legacy subjects to Semester 5 without copying CUET subjects',()=>{
+  const elements={
+    '#examSelect':{value:'Semester 5'},
+    '#examDays':{},'#studyWeek':{},'#sessionCount':{},'#syllabus':{},'#studyRecent':{},
+    '#addTopic':{},'#manageSubjects':{},'#editExam':{},'#deleteExam':{},
+    '#targetDisplay':{},'#targetSummary':{},'#targetH':{value:''},'#targetM':{value:''},'#saveTarget':{}
+  };
+  const state={
+    exams:[{name:'CUET PG',date:''},{name:'Semester 5',date:''}],
+    subjects:['Political Science','Introductory development economics','Intermediate microeconomics ll','Literary Indian thoughts','Introduction to International relations','Understanding ambedkar'],
+    syllabus:[{id:1,exam:'CUET PG',subject:'Political Science',topic:'Western Political Philosophy',status:'In progress',revisions:0}],
+    sessions:[{id:2,exam:'Semester 5',subject:'Introductory development economics',topic:'HDI',minutes:83,date:'2026-11-30'}]
+  };
+  let saves=0;
+  const controller=studyPageModule.create({
+    $:selector=>elements[selector]||(elements[selector]={}),
+    queryAll:()=>[],getState:()=>state,getPrefs:()=>({}),safe:value=>String(value),
+    examDaysLeft:()=>'',formatMinutes:()=>'',studyWeekMins:()=>0,studyTodayMins:()=>0,
+    studyTargetMins:()=>180,studyProgressText:()=>'',formatHoursMinutes:()=>'',save(){saves++},render(){},toast(){},sessionDateLabel:()=>''
+  });
+  const oldDocument=global.document;
+  global.document={activeElement:null};
+  try{
+    controller.studyPage();
+    for(const subject of state.subjects.slice(1))assert.match(elements['#syllabus'].innerHTML,new RegExp(subject.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')));
+    assert.doesNotMatch(elements['#syllabus'].innerHTML,/Political Science/);
+    assert.equal(state.syllabus.filter(item=>item.exam==='Semester 5'&&!item.topic).length,5);
+    assert.ok(saves>0);
+  }finally{
+    if(oldDocument===undefined)delete global.document;else global.document=oldDocument;
+  }
+});
