@@ -43,7 +43,7 @@
       if(examName==='Semester 5'&&!state.syllabus.some(item=>item.exam===examName&&item.subject)){
         const assignedElsewhere=new Set(state.syllabus.filter(item=>item.exam&&item.exam!==examName&&item.subject).map(item=>item.subject));
         const legacySubjects=[...(state.subjects||[]),...state.sessions.filter(session=>session.exam===examName).map(session=>session.subject)].filter(subject=>subject&&!assignedElsewhere.has(subject));
-        [...new Set(legacySubjects)].forEach(subject=>state.syllabus.push({id:Date.now()+Math.floor(Math.random()*1000000),subject,topic:'',status:'Not started',revisions:0,exam:examName}));
+        [...new Set(legacySubjects)].forEach((subject,index)=>state.syllabus.push({id:Date.now()+index,subject,topic:'',status:'Not started',revisions:0,exam:examName}));
         if(legacySubjects.length)save();
       }
       const examItems=examName?state.syllabus.filter(item=>item.exam===examName&&item.subject):[],topics=examItems.filter(topic=>topic.topic),subjects=[...new Set(examItems.map(item=>item.subject))].sort((a,b)=>a.localeCompare(b)),sessions=examName?state.sessions.filter(session=>session.exam===examName):[];
