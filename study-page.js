@@ -39,7 +39,7 @@
     function wireSessions(){queryAll('[data-del-session]').forEach(button=>button.onclick=()=>{const state=getState(),index=state.sessions.findIndex(item=>item.id===Number(button.dataset.delSession));if(index<0)return;const old=state.sessions.splice(index,1)[0];save();render();toast('Session deleted.',()=>{getState().sessions.splice(Math.min(index,getState().sessions.length),0,old)})})}
     function studyPage(){
       const state=getState(),examName=$('#examSelect').value,exam=examName?state.exams.find(item=>item.name===examName):null;
-      const examItems=examName?state.syllabus.filter(item=>item.exam===examName&&item.subject):[],topics=examItems.filter(topic=>topic.topic),subjects=[...new Set(examItems.map(item=>item.subject))].sort((a,b)=>a.localeCompare(b)),sessions=examName?state.sessions.filter(session=>session.exam===examName):[];
+      const examItems=examName?state.syllabus.filter(item=>item.exam===examName&&item.subject):[],topics=examItems.filter(topic=>topic.topic),linkedElsewhere=new Set(state.syllabus.filter(item=>item.exam!==examName&&item.subject).map(item=>item.subject)),subjects=[...new Set([...examItems.map(item=>item.subject),...(state.subjects||[]).filter(name=>!linkedElsewhere.has(name))])].sort((a,b)=>a.localeCompare(b)),sessions=examName?state.sessions.filter(session=>session.exam===examName):[];
       if(!subjects.includes(activeSubject))activeSubject='';
       $('#examDays').textContent=exam&&exam.date?examDaysLeft(exam.date):'—';$('#studyWeek').textContent=formatMinutes(studyWeekMins());$('#sessionCount').textContent=state.sessions.length;
       $('#syllabusPercent').textContent=Math.round(topics.filter(topic=>topic.status==='Completed').length/Math.max(1,topics.length)*100)+'%';
