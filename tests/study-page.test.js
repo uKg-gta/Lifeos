@@ -89,3 +89,11 @@ test('restores unassigned legacy subjects to Semester 5 without copying CUET sub
     if(oldDocument===undefined)delete global.document;else global.document=oldDocument;
   }
 });
+
+test('custom activity session history uses its label without adding a syllabus subject',()=>{
+  const controller=studyPageModule.create({$:()=>({}),queryAll:()=>[],getState:()=>({subjects:[],syllabus:[],sessions:[],exams:[]}),getPrefs:()=>({}),safe:String,examDaysLeft:()=>'',formatMinutes:value=>value+'m',studyWeekMins:()=>0,studyTodayMins:()=>0,studyTargetMins:()=>180,studyProgressText:()=>'',formatHoursMinutes:()=>'',save(){},render(){},toast(){},sessionDateLabel:()=> 'Today'});
+  const html=controller.sessionRow({id:1,subject:'',topic:'Reading Atomic Habits',date:'2026-11-20',minutes:60,type:'Reading',exam:''});
+  assert.match(html,/Reading Atomic Habits/);
+  assert.match(html,/Custom activity/);
+  assert.doesNotMatch(html,/No subject/);
+});
