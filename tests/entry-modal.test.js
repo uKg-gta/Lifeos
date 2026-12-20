@@ -7,18 +7,19 @@ function setup(){
   const state={tasks:[],notes:[],transactions:[],sessions:[],habits:[],resources:[],assets:[],investments:[],liabilities:[],budgets:[],routines:[],subjects:[],syllabus:[],goals:[],projects:[]};
   const elements=new Map();
   const $=selector=>{
-    if(!elements.has(selector))elements.set(selector,{value:'',textContent:'',innerHTML:'',onclick:null,onchange:null,checked:false,style:{},focus(){}});
+    if(!elements.has(selector))elements.set(selector,{value:'',textContent:'',innerHTML:'',onclick:null,onchange:null,checked:false,hidden:false,style:{},focus(){}});
     return elements.get(selector);
   };
   let saved=0,rendered=0,closed=0;
+  const toasts=[];
   const controller=entryModal.create({
     $,queryAll:()=>[],getState:()=>state,safe:value=>String(value??''),
     dayKey:()=> '2026-11-20',addDays:(n,date=new Date('2026-11-20T12:00:00'))=>{const d=new Date(date);d.setDate(d.getDate()+n);return d},
-    dayRe:/^\d{4}-\d{2}-\d{2}$/,toast(){},newRecordId:()=>100,
+    dayRe:/^\d{4}-\d{2}-\d{2}$/,toast(msg){toasts.push(msg)},newRecordId:()=>100,
     transactionDate:item=>item.date,subjectOptions:()=>'<option>Polity</option>',habitHistory:()=>[],
     showModal(){},closeModal(){closed++},save(){saved++},render(){rendered++},bindModalClose(){}
   });
-  return {state,elements,$,controller,getCounts:()=>({saved,rendered,closed})};
+  return {state,elements,$,controller,toasts,getCounts:()=>({saved,rendered,closed})};
 }
 
 test('creates a task form and saves a new task through the shared modal flow',()=>{
@@ -100,4 +101,70 @@ test('creates and edits a short-term project with milestones through the shared 
   assert.equal(state.projects[0].tasks,3);
   assert.equal(state.projects[0].done,1);
   assert.equal(state.projects[0].milestones[0].done,true);
+});
+
+test('connects custom budget and expense categories two-way and preserves canonical casing',()=>{
+  const {state,$,controller,toasts,getCounts}=setup();
+
+  // Create a custom budget category
+  controller.modal('budget');
+  $('#fTitle').value='__custom__';
+  $('#fTitle').onchange();
+  assert.equal($('#fCustomCategory').hidden,false);
+  $('#fCustomCategory').value='  Gym  ';
+  $('#fAmount').value='2500';
+  $('#modalSave').onclick();
+  assert.equal(state.budgets.length,1);
+  assert.deepEqual(state.budgets[0],{name:'Gym',total:2500,used:0});
+
+  // Opening the expense modal immediately offers "Gym"
+  controller.modal('expense');
+  assert.match($('#modalBody').innerHTML,/value="Gym"/);
+
+  // Entering "  gym  " as a custom expense category resolves to canonical "Gym"
+  $('#fType').value='expense';
+  $('#fTitle').value='Protein shake';
+  $('#fAmount').value='450';
+  $('#fCategory').value='__custom__';
+  $('#fCategory').onchange();
+  assert.equal($('#fCustomCategory').hidden,false);
+  $('#fCustomCategory').value='  gym  ';
+  $('#fTxnDate').value='2026-11-20';
+  $('#modalSave').onclick();
+  assert.equal(state.transactions.length,1);
+  assert.equal(state.transactions[0].category,'Gym');
+
+  // Creating a custom expense category ("Coffee") surfaces it in the budget modal
+  controller.modal('expense');
+  $('#fType').value='expense';
+  $('#fTitle').value='Espresso';
+  $('#fAmount').value='180';
+  $('#fCategory').value='__custom__';
+  $('#fCustomCategory').value='Coffee';
+  $('#fTxnDate').value='2026-11-20';
+  $('#modalSave').onclick();
+  assert.equal(state.transactions.length,2);
+  assert.equal(state.transactions[1].category,'Coffee');
+
+  controller.modal('budget');
+  assert.match($('#modalBody').innerHTML,/value="Coffee"/);
+
+  // Switching transaction type to income swaps to income categories
+  controller.modal('expense');
+  $('#fCategory').value='Living';
+  $('#fType').value='income';
+  $('#fType').onchange();
+  assert.match($('#fCategory').innerHTML,/value="Salary"/);
+  assert.equal($('#fCategory').value,'Income');
+  assert.equal($('#fCustomCategory').hidden,true);
+
+  // Rejects blank custom category name
+  const beforeCount=getCounts().saved;
+  controller.modal('budget');
+  $('#fTitle').value='__custom__';
+  $('#fCustomCategory').value='   ';
+  $('#fAmount').value='1000';
+  $('#modalSave').onclick();
+  assert.equal(getCounts().saved,beforeCount);
+  assert.ok(toasts.includes('Enter a custom category name.'));
 });
