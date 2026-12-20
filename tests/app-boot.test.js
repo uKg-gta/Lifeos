@@ -40,7 +40,7 @@ test('the complete app loads, authenticates, and renders without boot-time refer
  try{
   for(const src of scripts){
    if(src.includes('/vendor/supabase.js'))continue;
-   const file=path.join(root,src.replace(/^\.\//,''));
+   const file=path.join(root,src.split('?')[0].replace(/^\.\//,''));
    window.eval(fs.readFileSync(file,'utf8')+'\n//# sourceURL='+src);
   }
   await new Promise(resolve=>setTimeout(resolve,50));

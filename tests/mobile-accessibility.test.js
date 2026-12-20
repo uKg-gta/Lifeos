@@ -30,7 +30,8 @@ test('mobile text overrides the small desktop labels to at least 12px', () => {
 
 test('Focus form labels are explicitly associated with their controls', () => {
   assert.match(html, /<label for="timerSubject">Subject \(optional\)<\/label><select id="timerSubject"/);
-  assert.match(html, /<label for="timerTopic">Topic \(optional\)<\/label><input id="timerTopic"/);
+  assert.match(html, /<label for="timerTopic">Topic \(optional\)<\/label><select id="timerTopic"/);
+  assert.match(html, /<label for="timerCustomTopic">Custom activity \(optional\)<\/label><input id="timerCustomTopic"/);
 });
 
 test('built-in avatar choices have descriptive accessible names', () => {
