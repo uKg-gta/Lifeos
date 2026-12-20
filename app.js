@@ -50,7 +50,7 @@ function normalizeWorkspace(w){
     budgets:objs(w.budgets).map(b=>({...syncStamp(b),name:str(b.name,'',40),total:Math.max(0,num(b.total)),used:Math.max(0,num(b.used))})).filter(b=>b.name),
     resources:withIds(objs(w.resources).map(r=>({...syncStamp(r),id:r.id,title:str(r.title,'Untitled',200),author:str(r.author,'',120),type:str(r.type,'Other',40),status:pick(r.status,['Want to Read','Not started','Reading','Completed'],'Want to Read'),rating:(Number.isInteger(Number(r.rating))&&r.rating>=1&&r.rating<=5)?Number(r.rating):null,pinned:r.pinned===true}))),
     goals:withIds(objs(w.goals).map(g=>({...syncStamp(g),id:g.id,title:str(g.title,'Untitled',140),area:str(g.area,'Personal Growth',40),date:str(g.date,'',40),status:pick(g.status,['Not started','Active','Ongoing','Completed'],'Not started'),desc:str(g.desc,'',5000),subgoals:steps(g.subgoals),timeline:objs(g.timeline).map(x=>({date:str(x.date,'',40),text:str(x.text,'',300)}))}))),
-    projects:withIds(objs(w.projects).map(p=>({...syncStamp(p),id:p.id,title:str(p.title,'Untitled',140),status:str(p.status,'Not started',40),tasks:Math.max(0,num(p.tasks)),done:Math.max(0,num(p.done))}))),
+    projects:withIds(objs(w.projects).map(p=>{const milestones=steps(p.milestones),hasMilestones=milestones.length>0;return{...syncStamp(p),id:p.id,title:str(p.title,'Untitled',140),status:str(p.status,'Planning',40),tasks:hasMilestones?milestones.length:Math.max(0,num(p.tasks)),done:hasMilestones?milestones.filter(x=>x.done).length:Math.max(0,num(p.done)),category:str(p.category,'',40),date:str(p.date,'',40),desc:str(p.desc,'',5000),milestones,timeline:objs(p.timeline).map(x=>({date:str(x.date,'',40),text:str(x.text,'',300)}))}})),
     investments:withIds(objs(w.investments).map(x=>({...syncStamp(x),id:x.id,name:str(x.name,'Investment',140),type:str(x.type,'Other',40),units:str(x.units,'',40),invested:Math.max(0,num(x.invested)),currentValue:Math.max(0,num(x.currentValue)),date:str(x.date,'',20)}))),
     assets:withIds(objs(w.assets).map(x=>({...syncStamp(x),id:x.id,name:str(x.name,'Asset',140),type:str(x.type,'Asset',40),value:Math.max(0,num(x.value))}))),
     liabilities:withIds(objs(w.liabilities).map(x=>({...syncStamp(x),id:x.id,name:str(x.name,'Liability',140),type:str(x.type,'Liability',40),amount:Math.max(0,num(x.amount))}))),
@@ -297,6 +297,7 @@ function libraryPage(){return libraryPageUI.libraryPage()}
 const goalsPageUI=window.LifeOSGoalsPage.create({$, queryAll, getState:()=>s, safe, save, render, toast, modal, inPageConfirm, bindModalClose, showModal, closeModal});
 function goalsPage(){return goalsPageUI.goalsPage()}
 function openGoal(id){return goalsPageUI.openGoal(id)}
+function openProject(id){return goalsPageUI.openProject(id)}
 
 const calendarPageUI=window.LifeOSCalendarPage.create({$, getState:()=>s, dateLabel, addDays, dayKey, safe, getWeekOffset:()=>weekOffset});
 function calendarPage(){return calendarPageUI.calendarPage()}
