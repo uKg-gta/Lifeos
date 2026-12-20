@@ -21,7 +21,7 @@
     function applyModuleVisibility(){
       const prefs=getPrefs(),always=['home','settings'];
       queryAll('[data-page]').forEach(button=>{const id=button.dataset.page;if(!id)return;button.style.display=!always.includes(id)&&(prefs.hiddenModules||[]).includes(id)?'none':''});
-      $('#moduleToggles').innerHTML=[['tasks','Tasks'],['habits','Habits & routines'],['projects','Goals'],['study','Exams'],['focus','Focus timer'],['library','Library'],['notes','Notes'],['finance','Finance'],['calendar','Calendar']].map(([id,label])=>'<label><input type="checkbox" data-module-toggle="'+id+'" '+(!(prefs.hiddenModules||[]).includes(id)?'checked':'')+'> '+label+'</label>').join('');
+      $('#moduleToggles').innerHTML=[['tasks','Tasks'],['habits','Habits & routines'],['projects','Goals'],['study','Exams'],['focus','Focus timer'],['library','Library'],['notes','Notes'],['finance','Finance'],['calendar','Progress']].map(([id,label])=>'<label><input type="checkbox" data-module-toggle="'+id+'" '+(!(prefs.hiddenModules||[]).includes(id)?'checked':'')+'> '+label+'</label>').join('');
       queryAll('[data-module-toggle]').forEach(control=>control.onchange=()=>{const id=control.dataset.moduleToggle;const current=getPrefs();current.hiddenModules=current.hiddenModules||[];current.hiddenModules=control.checked?current.hiddenModules.filter(value=>value!==id):[...new Set([...current.hiddenModules,id])];save();applyModuleVisibility();if(!control.checked&&$('#page-'+id)?.classList.contains('active'))nav('home');toast(control.checked?'Module shown in navigation.':'Module hidden; its data is unchanged.')});
     }
     function applySummaries(){
@@ -40,6 +40,8 @@
       $('#themeBtn').textContent=resolvedTheme==='light'?'☾':'☼';
       $('#prefTheme').value=prefs.theme;$('#prefAccent').value=prefs.accent||'gold';$('#prefDensity').value=prefs.density;$('#prefFont').value=prefs.font;
       prefs.weekStart=1;$('#prefClock').value=prefs.clock||'12';$('#prefDate').value=prefs.dateFormat||'dmy';$('#prefBudgetResetDay').value=String(prefs.budgetResetDay||1);
+      const progressStartInput=$('#prefProgressStart');if(progressStartInput)progressStartInput.value=prefs.progressStartDate||'';
+      const resetProgressBtn=$('#resetProgressStart');if(resetProgressBtn)resetProgressBtn.hidden=!prefs.progressStartDate;
       $('#summaryTasks').checked=prefs.summaries?.tasks!==false;$('#summaryStudy').checked=prefs.summaries?.study!==false;$('#summaryHabits').checked=prefs.summaries?.habits!==false;
       const avatar=$('#profileAvatar');avatar.innerHTML=prefs.picture?'<img src="'+prefs.picture+'" alt="Profile picture">':safe(prefs.avatar||'UG');
       $('#profileDisplayName').textContent=prefs.name||'Your workspace';$('#profileNameInput').value=prefs.name||'';$('#profileMottoInput').value=prefs.motto||'';
