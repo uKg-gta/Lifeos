@@ -67,3 +67,37 @@ test('saves a manual custom activity without linking it to an exam or syllabus s
   assert.equal(state.sessions.length,1);
   assert.deepEqual(state.sessions[0],{id:100,subject:'',topic:'Reading Atomic Habits',minutes:60,date:'2026-11-20',type:'Reading',exam:''});
 });
+
+test('creates and edits a short-term project with milestones through the shared modal flow',()=>{
+  const {state,$,controller,getCounts}=setup();
+  controller.modal('project');
+  assert.equal($('#modalTitle').textContent,'New project');
+  $('#fTitle').value='Ship LifeOS Projects';
+  $('#fCategory').value='App';
+  $('#fProjectStatus').value='Active';
+  $('#fDate').value='Jan 2027';
+  $('#fBody').value='Short-term parity';
+  $('#fMilestones').value='Design UI\nWire modal';
+  $('#modalSave').onclick();
+  assert.equal(state.projects.length,1);
+  assert.equal(state.projects[0].title,'Ship LifeOS Projects');
+  assert.equal(state.projects[0].category,'App');
+  assert.equal(state.projects[0].tasks,2);
+  assert.equal(state.projects[0].done,0);
+  assert.equal(state.projects[0].milestones.length,2);
+  assert.deepEqual(getCounts(),{saved:1,rendered:1,closed:1});
+
+  state.projects[0].milestones[0].done=true;
+  controller.modal('project',state.projects[0]);
+  $('#fTitle').value='Ship LifeOS Projects';
+  $('#fCategory').value='App';
+  $('#fProjectStatus').value='Active';
+  $('#fDate').value='Jan 2027';
+  $('#fBody').value='Updated scope';
+  $('#fMilestones').value='Design UI\nWire modal\nVerify tests';
+  $('#modalSave').onclick();
+  assert.equal(state.projects.length,1);
+  assert.equal(state.projects[0].tasks,3);
+  assert.equal(state.projects[0].done,1);
+  assert.equal(state.projects[0].milestones[0].done,true);
+});
